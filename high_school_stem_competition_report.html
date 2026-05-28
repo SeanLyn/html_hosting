@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>高中生 STEM 競賽適配分析報告</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body {
+      font-family: "Segoe UI", "Microsoft JhengHei", Arial, sans-serif;
+      background: #f0f2f5;
+      color: #1a1a2e;
+      line-height: 1.7;
+    }
+    .page-wrapper { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 270px;
+      min-width: 270px;
+      background: #1a1a2e;
+      color: #c8cfe8;
+      padding: 32px 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .sidebar-logo { padding: 0 24px 28px; border-bottom: 1px solid #2e3155; }
+    .sidebar-logo .doc-type {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #6c7ab8;
+      margin-bottom: 6px;
+    }
+    .sidebar-logo .doc-title { font-size: 15px; font-weight: 700; color: #e8ecff; line-height: 1.4; }
+    .sidebar-logo .doc-version { margin-top: 8px; font-size: 11px; color: #6c7ab8; }
+    .sidebar-nav { padding: 20px 0; flex: 1; }
+    .nav-group-label {
+      padding: 14px 24px 6px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #4a5280;
+    }
+    .nav-item {
+      display: block;
+      padding: 9px 24px;
+      font-size: 13px;
+      color: #9aa3cc;
+      text-decoration: none;
+      border-left: 3px solid transparent;
+      transition: all 0.2s;
+    }
+    .nav-item:hover { color: #e8ecff; background: #22254a; border-left-color: #4f6ef7; }
+    .nav-item.active { color: #e8ecff; background: #1e2248; border-left-color: #4f6ef7; font-weight: 600; }
+    .nav-item.sub { padding-left: 40px; font-size: 12px; }
+    .sidebar-footer { padding: 20px 24px; border-top: 1px solid #2e3155; font-size: 11px; color: #4a5280; }
+    .main-content { flex: 1; padding: 48px 56px; max-width: 1100px; }
+    .page-header { margin-bottom: 40px; padding-bottom: 28px; border-bottom: 2px solid #dde1f0; }
+    .breadcrumb { font-size: 12px; color: #8890b0; margin-bottom: 12px; }
+    .breadcrumb span { margin: 0 6px; }
+    .page-header h1 { font-size: 30px; font-weight: 700; color: #1a1a2e; line-height: 1.3; margin-bottom: 12px; }
+    .meta { display: flex; gap: 20px; flex-wrap: wrap; font-size: 12px; color: #8890b0; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #eef0fb;
+      color: #4f6ef7;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 11px;
+    }
+    .section { margin-bottom: 48px; }
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #4f6ef7;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-num { background: #4f6ef7; color: #fff; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+    .subsection { margin: 24px 0; }
+    .subsection-title { font-size: 14px; font-weight: 700; color: #2e3a6e; margin-bottom: 10px; padding-left: 12px; border-left: 3px solid #4f6ef7; }
+    p { margin-bottom: 14px; font-size: 14px; color: #3a3f5c; }
+    .lead { font-size: 15px; color: #2a304a; }
+    .metric-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 20px 0; }
+    .metric-card { background: #fff; border: 1px solid #dde1f0; border-radius: 10px; padding: 16px; box-shadow: 0 2px 8px rgba(26,26,46,0.05); }
+    .metric-label { font-size: 11px; color: #6c7ab8; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; }
+    .metric-value { font-size: 28px; color: #1a1a2e; font-weight: 800; margin-top: 4px; }
+    .metric-sub { font-size: 12px; color: #68708d; }
+    .metric-delta { margin-top: 8px; font-size: 11px; font-weight: 700; }
+    .metric-delta.up { color: #155724; }
+    .metric-delta.down { color: #856404; }
+    .compare-table-wrap { overflow-x: auto; margin: 20px 0; }
+    table.compare-table { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; }
+    table.compare-table thead tr { background: #1a1a2e; color: #fff; }
+    table.compare-table th { padding: 12px 14px; text-align: left; font-weight: 600; letter-spacing: 0.3px; }
+    table.compare-table td { padding: 11px 14px; vertical-align: top; color: #3a3f5c; border-bottom: 1px solid #e8eaf5; }
+    table.compare-table tbody tr:nth-child(even) { background: #f7f8fd; }
+    table.compare-table td.feature-name { font-weight: 700; color: #1a1a2e; min-width: 155px; }
+    .tag { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 3px; margin-top: 4px; }
+    .tag-new { background: #d4edda; color: #155724; }
+    .tag-change { background: #fff3cd; color: #856404; }
+    .tag-fix { background: #d1ecf1; color: #0c5460; }
+    .tag-remove { background: #f8d7da; color: #721c24; }
+    .callout { display: flex; gap: 14px; padding: 16px 20px; border-radius: 8px; margin: 20px 0; font-size: 13px; }
+    .callout-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+    .callout-body strong { display: block; margin-bottom: 4px; font-size: 13px; }
+    .callout.info { background: #e8f0fe; border-left: 4px solid #4f6ef7; }
+    .callout.warning { background: #fff8e1; border-left: 4px solid #f9a825; }
+    .callout.success { background: #e8f5e9; border-left: 4px solid #43a047; }
+    .callout.danger { background: #fdecea; border-left: 4px solid #d32f2f; }
+    ul.report-list, ol.report-list { padding-left: 20px; margin: 12px 0; }
+    ul.report-list li, ol.report-list li { font-size: 14px; color: #3a3f5c; margin-bottom: 7px; }
+    hr.section-divider { border: none; border-top: 1px solid #dde1f0; margin: 40px 0; }
+    .score { font-weight: 800; color: #1e4d8c; }
+    .source-list li { word-break: break-word; }
+    .small { font-size: 12px; color: #68708d; }
+    code { background: #eef0fb; color: #1e4d8c; padding: 1px 5px; border-radius: 4px; }
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .main-content { padding: 28px 20px; }
+      .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 540px) { .metric-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<div class="page-wrapper">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="doc-type">Competition Research</div>
+      <div class="doc-title">高中生 STEM 競賽適配分析</div>
+      <div class="doc-version">v1.0 · 2026-05-27</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-group-label">Contents</div>
+      <a href="#overview" class="nav-item active">Executive Summary</a>
+      <a href="#profile" class="nav-item">Student Profile</a>
+      <a href="#ranking" class="nav-item">Recommendation Ranking</a>
+      <a href="#comparison" class="nav-item">Competition Comparison</a>
+      <a href="#time" class="nav-item">Time Commitment</a>
+      <a href="#plan" class="nav-item">Action Plan</a>
+      <a href="#sources" class="nav-item">Sources</a>
+    </nav>
+    <div class="sidebar-footer">
+      Personal planning report<br/>Generated 2026-05-27
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="page-header">
+      <div class="breadcrumb">STEM · High School · Robotics / RC Plane / Arduino <span>›</span> Report</div>
+      <h1>五個高中生競賽的適配分析：機器人、RC 飛機與 Arduino 背景學生</h1>
+      <div class="meta">
+        <span class="badge">Deep Research Summary</span>
+        <span>學生背景：Robotics competition + RC plane + Arduino 家庭指導</span>
+        <span>Date: 2026-05-27</span>
+        <span>Status: Planning Draft</span>
+      </div>
+    </header>
+
+    <section class="section" id="overview">
+      <h2 class="section-title"><span class="section-num">01</span> Executive Summary</h2>
+      <p class="lead">
+        若目標是把既有的 robotics、RC plane、Arduino 能力轉化成最有辨識度的高中成果，首選不是純考試型競賽，而是能展示「原創工程問題、實作、測試資料、迭代」的路線。因此，本報告建議主線選 <strong>ISEF 路線</strong>，短期搭配 <strong>Global Space Challenge / Space Teams</strong> 作為低風險試水；若學生真的對航太系統設計與長篇寫作有興趣，再把 <strong>NSS Space Settlement Contest</strong> 作為第二主線。</p>
+      <div class="callout success">
+        <span class="callout-icon">★</span>
+        <div class="callout-body">
+          <strong>最佳建議</strong>
+          以 ISEF 為 6-12 個月主線：做一個可測量、可迭代的 Arduino/robotics/RC plane 工程研究專案；暑假同步參加 Space Teams 的 Global Space Challenge，測試學生是否喜歡航太任務設計與團隊協作。
+        </div>
+      </div>
+      <div class="metric-grid">
+        <div class="metric-card">
+          <div class="metric-label">Best Overall Fit</div>
+          <div class="metric-value">ISEF</div>
+          <div class="metric-sub">最能放大實作背景</div>
+          <div class="metric-delta up">適配 9/10</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Best Short Trial</div>
+          <div class="metric-value">Space</div>
+          <div class="metric-sub">6 週線上任務設計</div>
+          <div class="metric-delta up">適配 8/10</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Writing Heavy</div>
+          <div class="metric-value">NSS</div>
+          <div class="metric-sub">太空殖民設計報告</div>
+          <div class="metric-delta up">適配 7/10</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Physics Exam Track</div>
+          <div class="metric-value">USAPhO</div>
+          <div class="metric-sub">高強度物理訓練</div>
+          <div class="metric-delta down">適配 4/10</div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="section-divider" />
+
+    <section class="section" id="profile">
+      <h2 class="section-title"><span class="section-num">02</span> Student Profile Interpretation</h2>
+      <p>此學生的優勢不是「刷題速度」本身，而是能把機械、電子、控制、感測、測試流程整合起來。Robotics competition 代表有系統整合與團隊經驗；RC plane 代表對氣動、穩定性、結構、遙控系統有直覺；爸爸能指導 Arduino project，代表家中可以支援快速原型、資料收集與迭代。</p>
+      <div class="callout info">
+        <span class="callout-icon">i</span>
+        <div class="callout-body">
+          <strong>核心策略</strong>
+          不要把 Arduino 只做成「酷炫展示品」。要把它變成可量測的研究工具，例如：飛行穩定控制、低成本風洞量測、感測資料紀錄、自動化測試平台、機器人導航效能比較。
+        </div>
+      </div>
+      <ul class="report-list">
+        <li><strong>最強可轉換能力：</strong>設計、製作、debug、測試、量化比較。</li>
+        <li><strong>最大短板風險：</strong>若缺少正式研究問題與數據分析，作品容易被看成 maker project，而不是 science / engineering research。</li>
+        <li><strong>家長支援邊界：</strong>爸爸可以指導工具、電路安全、debug 方法與實驗設計，但學生必須保有問題定義、主要實作、資料分析與簡報主導權。</li>
+      </ul>
+    </section>
+
+    <hr class="section-divider" />
+
+    <section class="section" id="ranking">
+      <h2 class="section-title"><span class="section-num">03</span> Recommendation Ranking</h2>
+      <div class="compare-table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Competition</th>
+              <th>Fit</th>
+              <th>Why It Fits / Does Not Fit</th>
+              <th>Estimated Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="feature-name">1<br/><span class="tag tag-new">BEST MAIN TRACK</span></td>
+              <td>ISEF</td>
+              <td><span class="score">9/10</span></td>
+              <td>最適合把 robotics、RC plane、Arduino 做成原創工程研究。重點是透過 affiliated fair 晉級，不是直接報名 ISEF。若作品有清楚假設、實驗控制、資料、失敗迭代與工程 notebook，競爭力最高。</td>
+              <td>6-12 個月；平時每週 5-10 小時，賽前每週 10-20 小時。</td>
+            </tr>
+            <tr>
+              <td class="feature-name">2<br/><span class="tag tag-new">BEST SUMMER TEST</span></td>
+              <td>Global Space Challenge / Space Teams</td>
+              <td><span class="score">8/10</span></td>
+              <td>低風險、週期短、線上進行，適合測試學生是否喜歡航太任務設計。2026 梯次為 6 週，官方頁面列出每週一與週三的 webinar 節奏。</td>
+              <td>6 週；每週約 4-8 小時，若認真做設計可到 8-12 小時。</td>
+            </tr>
+            <tr>
+              <td class="feature-name">3<br/><span class="tag tag-change">GOOD IF WRITING STRONG</span></td>
+              <td>NSS Space Settlement Contest</td>
+              <td><span class="score">7/10</span></td>
+              <td>適合喜歡航太、系統設計、環境控制、能源、交通、社會設計的學生。實作背景可加分，但主要交付物是太空殖民設計 PDF 報告，不是硬體比賽。</td>
+              <td>3-5 個月；每週 3-6 小時。若組隊寫高品質報告，每週 6-10 小時。</td>
+            </tr>
+            <tr>
+              <td class="feature-name">4<br/><span class="tag tag-fix">SUPPORTING TRACK</span></td>
+              <td>Physics Bowl</td>
+              <td><span class="score">5/10</span></td>
+              <td>有助於補強物理基礎，也能測試學生在標準化物理題上的水平。但它是 45 分鐘 40 題的考試型競賽，無法直接展示 robotics / Arduino 實作優勢。</td>
+              <td>8-12 週；每週 3-5 小時。若目標高分，每週 6-8 小時。</td>
+            </tr>
+            <tr>
+              <td class="feature-name">5<br/><span class="tag tag-remove">ONLY IF PHYSICS-FIRST</span></td>
+              <td>USA Physics Olympiad & Physics Team</td>
+              <td><span class="score">4/10</span></td>
+              <td>含金量高，但路線偏理論物理與高強度解題。官方路徑從 F=ma 進入 USAPhO，再選拔到 Physics Team。若學生目前不是物理競賽型，短期投入報酬較低。</td>
+              <td>6-18 個月；每週 6-12 小時。若追求 USAPhO 以上，通常需要長期訓練。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <hr class="section-divider" />
+
+    <section class="section" id="comparison">
+      <h2 class="section-title"><span class="section-num">04</span> Competition Comparison</h2>
+      <div class="subsection">
+        <h3 class="subsection-title">4.1 NSS Space Settlement Contest</h3>
+        <p>NSS 競賽要求學生設計「在太空中永久生活的社群」，不是在其他星球或月球表面；官方規則也列出 2026 年競賽已結束，並說明參賽作品通常以 PDF 送件，報告長度上限為 50 頁。2026 年官方公布收到來自 31 個國家、超過 29,000 名學生、4,900 多件作品。</p>
+        <ul class="report-list">
+          <li><strong>適合點：</strong>RC plane / robotics 經驗可轉化為太空運輸、機器人維修、感測網路、居住艙自動化。</li>
+          <li><strong>不適合點：</strong>得獎關鍵常在完整系統設計、研究深度、圖表與寫作，不是硬體 demo。</li>
+          <li><strong>建議使用方式：</strong>如果學生喜歡航太概念設計，可組 2-4 人團隊；此競賽適合當 ISEF 主線之外的寫作型副線。</li>
+        </ul>
+      </div>
+      <div class="subsection">
+        <h3 class="subsection-title">4.2 Global Space Challenge / Space Teams</h3>
+        <p>Space Teams 的 Global Space Challenge 是線上太空任務設計競賽。官方 2026 頁面列出活動從 2026-06-22 開始，為期 6 週，並有每週一與週三 webinar；主題是與同齡學生一起設計未來太空任務。</p>
+        <ul class="report-list">
+          <li><strong>適合點：</strong>週期短、進入門檻低、可測試學生是否真的喜歡航太與跨國團隊合作。</li>
+          <li><strong>不適合點：</strong>對美國高中升學或頂尖 STEM 資歷的辨識度通常不如 ISEF / USAPhO。</li>
+          <li><strong>建議使用方式：</strong>當作 2026 暑假探索專案，輸出一份 mission design portfolio，未來可連到 NSS 或 ISEF 題目。</li>
+        </ul>
+      </div>
+      <div class="subsection">
+        <h3 class="subsection-title">4.3 AAPT Physics Bowl</h3>
+        <p>Physics Bowl 是 AAPT 主辦的高中物理競賽，官方頁面說明考試為 40 題選擇題、45 分鐘完成，通常由學校教師或 test proctor 管理。2026 年考試窗口為 2026-03-18 至 2026-04-03。</p>
+        <ul class="report-list">
+          <li><strong>適合點：</strong>快速衡量 AP Physics / honors physics 基礎，建立物理競賽履歷。</li>
+          <li><strong>不適合點：</strong>不展示動手能力；若沒有物理題庫訓練，短期得獎機率有限。</li>
+          <li><strong>建議使用方式：</strong>作為物理能力 benchmark，而不是主競賽。</li>
+        </ul>
+      </div>
+      <div class="subsection">
+        <h3 class="subsection-title">4.4 USA Physics Olympiad & Physics Team</h3>
+        <p>AAPT 官方流程顯示，美國 Physics Team 選拔始於 F=ma Exam；F=ma 是 25 題、75 分鐘的選擇題考試，約 400 名學生晉級 USAPhO，USAPhO 為 3 小時自由作答考試，之後約 20 名進入訓練營，最終 5 名代表美國參加 IPhO。</p>
+        <ul class="report-list">
+          <li><strong>適合點：</strong>若學生喜歡物理推導與高難度解題，這是含金量很高的路線。</li>
+          <li><strong>不適合點：</strong>和 robotics / Arduino 的直接關聯弱；需要大量力學與競賽物理訓練。</li>
+          <li><strong>建議使用方式：</strong>只有在學生願意長期投入物理題目時才當主線；否則做輔助學科補強。</li>
+        </ul>
+      </div>
+      <div class="subsection">
+        <h3 class="subsection-title">4.5 ISEF</h3>
+        <p>ISEF 是 Society for Science 旗下 Regeneron International Science and Engineering Fair。官方規則重點是學生必須先透過 affiliated science fair 晉級；ISEF project 一般不能超過 12 個月連續研究，且要遵守研究安全、審查與表格規範。</p>
+        <ul class="report-list">
+          <li><strong>適合點：</strong>能完整呈現學生從問題、設計、製作、測試、失敗、改良到資料分析的能力。</li>
+          <li><strong>不適合點：</strong>行政規則多；若專案涉及人類受試者、脊椎動物、危險材料或特殊設備，需要更早確認 SRC / IRB 流程。</li>
+          <li><strong>建議使用方式：</strong>把 Arduino 和 RC plane 變成資料收集與工程驗證平台，選擇工程科技、嵌入式系統、機器人、自動化或環境監測方向。</li>
+        </ul>
+      </div>
+    </section>
+
+    <hr class="section-divider" />
+
+    <section class="section" id="time">
+      <h2 class="section-title"><span class="section-num">05</span> Time Commitment and Practical Load</h2>
+      <div class="compare-table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Competition</th>
+              <th>Minimum Useful Effort</th>
+              <th>Competitive Effort</th>
+              <th>Parent Role</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="feature-name">ISEF</td>
+              <td>4-6 個月；每週 4-6 小時。</td>
+              <td>6-12 個月；每週 5-10 小時，賽前 10-20 小時。</td>
+              <td>提供安全指導、工具教學、debug 協助；不可代做核心研究。</td>
+            </tr>
+            <tr>
+              <td class="feature-name">Global Space Challenge</td>
+              <td>6 週；每週 3-5 小時。</td>
+              <td>6 週；每週 6-12 小時，含團隊會議與設計文件。</td>
+              <td>幫忙排程、檢查簡報清楚度、協助查資料來源。</td>
+            </tr>
+            <tr>
+              <td class="feature-name">NSS</td>
+              <td>2-3 個月；每週 3-4 小時。</td>
+              <td>3-5 個月；每週 6-10 小時，含圖表與長報告。</td>
+              <td>可討論系統設計與資料來源，但報告內容要由學生主導。</td>
+            </tr>
+            <tr>
+              <td class="feature-name">Physics Bowl</td>
+              <td>8 週；每週 2-3 小時。</td>
+              <td>12-16 週；每週 5-8 小時題目訓練。</td>
+              <td>安排題目練習與錯題檢討即可。</td>
+            </tr>
+            <tr>
+              <td class="feature-name">USAPhO</td>
+              <td>6 個月；每週 5-8 小時。</td>
+              <td>12-18 個月；每週 8-15 小時以上。</td>
+              <td>需要物理教練或高品質教材；Arduino 指導幫助有限。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <hr class="section-divider" />
+
+    <section class="section" id="plan">
+      <h2 class="section-title"><span class="section-num">06</span> Recommended 12-Month Plan</h2>
+      <div class="callout warning">
+        <span class="callout-icon">!</span>
+        <div class="callout-body">
+          <strong>Calendar Warning</strong>
+          以目前日期 2026-05-27 看，2026 Physics Bowl 已結束，NSS 2026 也已結束；Global Space Challenge 2026 仍接近暑期窗口。ISEF 需要先找當地 affiliated fair 的時程，通常要從暑假或秋季開始準備下一年度。</div>
+      </div>
+      <ol class="report-list">
+        <li><strong>2026 夏季：</strong>參加 Global Space Challenge；同時產出 1 頁 mission concept 和 3 個可實作的 Arduino/RC plane research idea。</li>
+        <li><strong>2026 夏末：</strong>選定 ISEF 題目，例如「低成本感測器融合對小型 RC aircraft 姿態估測穩定性的影響」或「Arduino-based autonomous test rig for robotics navigation repeatability」。</li>
+        <li><strong>2026 秋季：</strong>完成 prototype v1、實驗設計、資料紀錄格式、風險評估與 science fair 表格確認。</li>
+        <li><strong>2026 冬季：</strong>進行 3-5 輪實驗，累積資料，修正設計，建立圖表與統計比較。</li>
+        <li><strong>2027 春季：</strong>參加 local / regional affiliated fair；若晉級，整理 ISEF poster、abstract、research paper、engineering notebook。</li>
+      </ol>
+      <div class="callout success">
+        <span class="callout-icon">✓</span>
+        <div class="callout-body">
+          <strong>Most Practical Combination</strong>
+          <code>ISEF main project</code> + <code>Global Space Challenge summer exploration</code> + <code>Physics Bowl as optional benchmark</code>。這個組合能同時保留實作優勢、航太興趣與物理能力補強，而且不會把時間全部壓在純考試競賽上。
+        </div>
+      </div>
+    </section>
+
+    <hr class="section-divider" />
+
+    <section class="section" id="sources">
+      <h2 class="section-title"><span class="section-num">07</span> Sources Reviewed</h2>
+      <p class="small">以下來源包含使用者提供網址與網路補充資料；報告中的時程、規則與競賽格式應在正式報名前再次確認官方頁面。</p>
+      <ol class="report-list source-list">
+        <li>NSS Space Settlement Contest: https://nss.org/nss-space-settlement-contest/</li>
+        <li>Space Teams Global Space Challenge: https://www.space-teams.com/competitions</li>
+        <li>AAPT Physics Bowl: https://www.aapt.org/programs/physicsbowl/</li>
+        <li>AAPT U.S. Physics Team selection information: https://www.aapt.org/physicsteam/</li>
+        <li>Society for Science ISEF: https://www.societyforscience.org/isef/</li>
+        <li>Society for Science ISEF Rules and Guidelines: https://www.societyforscience.org/isef/international-rules/</li>
+        <li>Competition Sciences overview for USA Physics Olympiad & Physics Team: https://www.competitionsciences.org/competitions/usa-physics-olympiad-physics-team/</li>
+      </ol>
+    </section>
+  </main>
+</div>
+</body>
+</html>
